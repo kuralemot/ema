@@ -35,6 +35,17 @@ class OllamaBackend(BaseBackend):
                     if data.get("done"):
                         break
 
+    def stop_model(self):
+        """Unload the model from Ollama's memory (keep_alive=0)."""
+        try:
+            requests.post(
+                f"{self.host}/api/generate",
+                json={"model": self.model, "keep_alive": 0},
+                timeout=5,
+            )
+        except Exception:
+            pass
+
     def is_available(self) -> bool:
         try:
             resp = requests.get(f"{self.host}/api/tags", timeout=3)
